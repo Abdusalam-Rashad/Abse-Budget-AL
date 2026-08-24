@@ -1,0 +1,46 @@
+class BudgetTracker:
+    def __init__(self, total_income: float):
+        self.income = total_income
+        # Default 50/30/20 rule
+        self.categories = {
+            "Needs": {"limit": total_income * 0.50, "spent": 0.0},
+            "Wants": {"limit": total_income * 0.30, "spent": 0.0},
+            "Savings": {"limit": total_income * 0.20, "spent": 0.0},
+        }
+        self.expenses = []
+
+    def add_expense(self, name: str, amount: float, category: str):
+        if category not in self.categories:
+            print(f"Invalid category! Choose from: {list(self.categories.keys())}")
+            return
+        
+        self.categories[category]["spent"] += amount
+        self.expenses.append({"name": name, "amount": amount, "category": category})
+        print(f"Added expense: '{name}' (${amount:.2f}) to {category}")
+
+    def display_summary(self):
+        print("\n" + "="*40)
+        print(f" BUDGET ALLOCATION SUMMARY (Income: ${self.income:.2f})")
+        print("="*40)
+        
+        for category, data in self.categories.items():
+            limit = data["limit"]
+            spent = data["spent"]
+            remaining = limit - spent
+            pct_used = (spent / limit * 100) if limit > 0 else 0
+            
+            print(f"\n[{category}]")
+            print(f" Allocated: ${limit:.2f} | Spent: ${spent:.2f} | Remaining: ${remaining:.2f}")
+            print(f" Usage: [{ '#' * int(pct_used // 10)}{'.' * (10 - int(pct_used // 10))}] {pct_used:.1f}%")
+            
+            if remaining < 0:
+                print(f" WARNING: Over budget by ${abs(remaining):.2f}!")
+
+# Quick Usage Example
+tracker = BudgetTracker(total_income=4000.0)
+tracker.add_expense("Rent", 1200.0, "Needs")
+tracker.add_expense("Groceries", 350.0, "Needs")
+tracker.add_expense("Concert Tickets", 150.0, "Wants")
+tracker.add_expense("Emergency Fund", 800.0, "Savings")
+
+tracker.display_summary()
